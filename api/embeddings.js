@@ -6,7 +6,7 @@ export default async function handler(req, res) {
   try {
     const response = await fetch('https://api.openai.com/v1/embeddings', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': req.headers.authorization },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer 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' },
       body: JSON.stringify(req.body)
     });
     const data = await response.json();
