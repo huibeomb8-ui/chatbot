@@ -461,30 +461,10 @@ async function send() {
     const response = await generateAnswer(query, contextChunks);
     removeTyping(typingId);
 
-    const aiRow = appendMsg('ai', '');
-    const bubble = aiRow.querySelector('.msg-bubble');
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let fullText = '', buffer = '';
-
-    while (true) {
-      const { done, value } = await reader.read();
-      if (done) break;
-      buffer += decoder.decode(value, { stream: true });
-      const lines = buffer.split('\n');
-      buffer = lines.pop();
-      for (const line of lines) {
-        if (!line.startsWith('data: ')) continue;
-        const data = line.slice(6).trim();
-        if (data === '[DONE]' || !data) continue;
-        try {
-          const delta = JSON.parse(data).choices?.[0]?.delta?.content || '';
-          fullText += delta;
-          bubble.textContent = fullText;
-          scrollBottom();
-        } catch {}
-      }
-    }
+    const data = await response.json();
+    const fullText = data.choices?.[0]?.message?.content || '답변을 가져올 수 없습니다.';
+    const aiRow = appendMsg('ai', fullText);
+    scrollBottom();
 
     // 참고 문서 표시
     if (contextChunks.length > 0) {
